@@ -1,79 +1,37 @@
-# Lab Journal
+## Task 1 – Akeyless Console (UI) Walkthrough
+- **Status:** Completed
+- **Workspace Path:** `/Candidate GitHub Access/login/avishaaz1/`
+- **Access Method:** Authenticated via GitHub (`Akeyless GitHub Authentication`)
 
-Redact all secrets before pasting evidence. Use `[REDACTED]` for tokens, keys, passwords.
+### Key Concepts Covered (Ready for Demo)
+1. **Authentication Methods (`Users & Auth Methods`):**
+   - Mechanisms for users and machines/workloads to prove their identity to Akeyless (e.g., API Key, GitHub OIDC, AWS IAM, Azure AD, K8s, LDAP, SAML).
+   - Used in Task 2 to create an API Key (`p-xxxxxxxx`) for CLI access.
+2. **Access Roles (`Access Roles`):**
+   - RBAC layer defining **what** an authenticated identity can do (**Permissions:** `Read`, `List`, `Create`, `Update`, `Delete`) and **where** (**Path/Rules**).
+   - Associated with Auth Methods to enforce Least Privilege.
+3. **Secret & Item Types (`Items`):**
+   - **Static Secret:** Fixed key-value or file secrets (e.g., `MySecret`).
+   - **Dynamic Secret:** Just-in-time (JIT), temporary credentials generated on demand with automatic expiration (used in Tasks 3–4 for PostgreSQL).
+   - **Rotated Secret:** Automatically rotated credentials for long-lived accounts.
+   - **Certificates & Keys:** Encryption Keys (DFC), SSH Cert Issuers, PKI Cert Issuers.
 
-## Task 3: Akeyless Gateway (Docker)
+   ## Task 2 – Static Secret & CLI (Least Privilege)
+- **Status:** Completed
+- **Secret Path:** `/Candidate GitHub Access/login/avishaaz1/MySecret`
+- **Auth Method:** API Key (`p-xxxxxxxx`, Access Key stored locally in `.env` – `<REDACTED>`)
+- **Access Role:** `my-cli-role` with `Read` + `List` permissions only on `MySecret`
 
-### YYYY-MM-DD
+### Verification Results
+1. **Positive Test (Read via CLI):**
+   - Command: `akeyless get-secret-value --name "/Candidate GitHub Access/login/avishaaz1/MySecret"`
+   - Result: Passed — retrieved expected value (`<REDACTED>`).
+2. **Negative Test (Delete without permission – Least Privilege):**
+   - Command: `akeyless delete-item --name "/Candidate GitHub Access/login/avishaaz1/MySecret"`
+   - Result: Blocked as expected — `401 Unauthorized` (`UnauthorizedAccess`), confirming the Access Role enforces `Read + List` only and does not allow deletion.
+   - Audit Log: Verified the blocked attempt is logged and traceable by `session_id` (`s-hpimyiv5prrenqlo`).
 
-**Versions**
-- Docker / Compose:
-- Gateway image tag:
-- Postgres image tag:
+### Troubleshooting & Notes
+- Downloaded `akeyless.exe` directly via `curl.exe` from the official S3 binary URL (`.exe` suffix) after PowerShell `iwr` returned 404.
+- Moved binary to `C:\Users\rafia\.akeyless\bin\akeyless.exe` to keep the Git repository clean.
 
-**Commands**
-```
-# commands run
-```
-
-**Decisions**
-- 
-
-**Hurdles**
-- 
-
-**Evidence (redacted)**
-- [ ] Gateway container healthy: `[screenshot / log snippet]`
-- [ ] Gateway reachable and authenticated: `[REDACTED output]`
-
----
-
-## Task 4: Dynamic secret (Postgres)
-
-### YYYY-MM-DD
-
-**Versions**
-- Node.js / TypeScript:
-- Akeyless SDK or REST API version:
-
-**Commands**
-```
-# commands run
-```
-
-**Decisions**
-- 
-
-**Hurdles**
-- 
-
-**Evidence (redacted)**
-- [ ] Dynamic secret created: `[REDACTED output]`
-- [ ] Credentials issued and DB login works: `[REDACTED output]`
-- [ ] Lease expired / revoked, user removed: `[REDACTED output]`
-
----
-
-## Task 5: Playwright tests
-
-### YYYY-MM-DD
-
-**Versions**
-- Playwright:
-- Browser(s):
-
-**Commands**
-```
-# commands run
-```
-
-**Decisions**
-- 
-
-**Hurdles**
-- 
-
-**Evidence (redacted)**
-- [ ] Test run summary: `[output]`
-- [ ] HTML report / trace (secret values masked): `[path or screenshot]`
-- [ ] Cleanup verified (created secret deleted): `[output]`
