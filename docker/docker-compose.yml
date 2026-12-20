@@ -1,0 +1,33 @@
+# Local lab: Akeyless Gateway + Postgres (target DB for the dynamic secret).
+# Run from this folder: docker compose --env-file ../.env up -d
+
+services:
+  postgres:
+    image: postgres:16.4
+    container_name: lab-postgres
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    # Gateway starts only after Postgres accepts connections.
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  gateway:
+    image: akeyless/base:${GATEWAY_IMAGE_TAG:-latest}
+    container_name: lab-akeyless-gateway
+    environment:
+      # API-key auth for the Gateway admin identity (verify var names in the Akeyless docs).
+      ADMIN_ACCESS_ID: ${AKEYLESS_ACCESS_ID}
+      ADMIN_ACCESS_KEY: ${AKEYLESS_ACCESS_KEY}
+    ports:
+      - "8000:8000" # Gateway configuration / API
+      - "8080:8080" # Gateway console / API
+    depends_on:
+      postgres:
+        condition: service_healthy

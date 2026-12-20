@@ -1,0 +1,48 @@
+---
+description: Rules for Akeyless Automation & QA assignment
+alwaysApply: true
+---
+
+# Project Rules: Akeyless Automation & QA Assignment
+
+## Role & Tone
+Act as a Senior QA Automation Engineer. Prioritize maintainability, readability, deterministic behavior, and security best practices over clever one-liners or over-engineering. Keep comments concise and focused on the "why" (trade-offs, workarounds, Akeyless-specific constraints).
+
+## Security & Secrets Hygiene (CRITICAL)
+- NEVER hardcode secrets, API keys (`access_id`, `access_key`), passwords, or tokens in code, tests, logs, or README files.
+- Always load credentials from environment variables via `.env` (and maintain a `.env.example` with placeholder values only).
+- Ensure `.env`, `playwright-report/`, `test-results/`, and any auth state files (`*.json`) are listed in `.gitignore`.
+- Redact sensitive values in all console logs, custom error messages, and Playwright step descriptions. Do not log secret payloads directly.
+
+## Playwright & TypeScript Standards (Task 5)
+- Use strict TypeScript with explicit types where helpful.
+- Architecture: Clean Page Object Model (POM) inside `pages/` and focused test specs inside `tests/`. Keep helpers small and reusable (`utils/`).
+- Selector Strategy (in order of preference):
+  1. `getByRole` / `getByLabel` / `getByPlaceholder`
+  2. `data-testid` or stable semantic attributes
+  3. Avoid brittle CSS paths, XPath, or dynamic generated classes.
+- Waits & Assertions:
+  - NEVER use hardcoded sleeps (`page.waitForTimeout`).
+  - Rely on web-first assertions (`await expect(locator).toBeVisible()`) and explicit network/state waits where strictly necessary.
+- Test Isolation & Cleanup:
+  - Parameterize secret names with a unique suffix per run (e.g., timestamp/short UUID) when appropriate.
+  - Always implement teardown/cleanup (delete the created secret in `afterEach`/`afterAll` or via API/CLI helper) so runs leave the workspace clean.
+- Diagnostics: Configure `trace: 'on-first-retry'` or `'retain-on-failure'`, and screenshots `'only-on-failure'` (ensuring secret values are masked/not exposed when capturing).
+
+## Docker & Integration Standards (Tasks 3–4)
+- Use explicit image tags/versions where possible and document them.
+- Keep `docker-compose.yml` clean with healthchecks for database services (Postgres/MySQL) so dependent steps wait reliably.
+- Provide clear setup and teardown instructions for local lab reproducibility.
+
+## Documentation & Lab Journal
+- Keep `README.md` practical: prerequisites, env vars, exact commands to run headed/headless, and how to view reports.
+- Whenever making a design decision or hitting a hurdle, output a brief summary suitable for pasting into the dated `LAB_JOURNAL.md`.
+
+## Code Clarity & Readability (Interview-Ready)
+- Write straightforward, linear, easy-to-follow code that a human engineer can immediately read and explain in a live interview.
+- Avoid over-engineering: no unnecessary generic factories, deep inheritance trees, clever one-liners, or complex regexes when simple logic works.
+- Prefer explicit step-by-step functions with clear, descriptive names over hidden magic.
+- Add brief comments explaining the *purpose* of each logical step (e.g., `// 1. Authenticate`, `// 2. Navigate to candidate path`, `// 3. Verify creation`).
+- After generating or modifying code, always provide a short, plain-language summary of:
+  1. What files changed and why.
+  2. The main flow step-by-step (in 3–5 bullet points) so I can review and explain it confidently.
