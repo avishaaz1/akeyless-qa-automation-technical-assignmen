@@ -35,3 +35,9 @@
 - Downloaded `akeyless.exe` directly via `curl.exe` from the official S3 binary URL (`.exe` suffix) after PowerShell `iwr` returned 404.
 - Moved binary to `C:\Users\rafia\.akeyless\bin\akeyless.exe` to keep the Git repository clean.
 
+## Repo setup – 2026-12-21
+- **Status:** Completed
+- **Remote:** `avishaaz1/akeyless-qa-automation-technical-assignmen` (the GitHub name is missing the final `t` in "assignment").
+- `.env` stays on disk only. `.gitignore` excludes it, Playwright reports, and auth-state files.
+- Local history was rewritten before the first push so the access key is not in the published commits. The access id in this journal is the placeholder `p-xxxxxxxx`; the real id remains in `.env`.
+
